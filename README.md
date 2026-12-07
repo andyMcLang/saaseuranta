@@ -20,10 +20,30 @@ Node.js-harjoitusprojekti: hakee usean kaupungin sääennusteen [Open-Meteo](htt
 ## Käyttö
 
 ```bash
-npm run fetch   # hakee kaupunkien nykyiset lämpötilat ja kolmen päivän ennusteen
+npm run fetch   # hakee säätiedot, tulostaa ne ja tallentaa ne tiedostoon data/weather.json
 ```
 
 Kaupungit (Helsinki, Tampere, Turku, Oulu, Rovaniemi) haetaan samanaikaisesti `Promise.all`illa. Jos yhden kaupungin haku epäonnistuu, muut tulostuvat silti.
+
+Tiedot tallennetaan tiedostoon `data/weather.json`. Kansio luodaan automaattisesti, eikä tiedostoa tallenneta Gitiin, koska se syntyy uudelleen joka ajolla. Rakenne:
+
+```json
+{
+  "haettu": "2026-12-07T19:55:34.035Z",
+  "kaupungit": [
+    {
+      "nimi": "Helsinki",
+      "lampotila": 3.8,
+      "yksikko": "°C",
+      "paivitetty": "2026-12-07T21:00",
+      "ennuste": { "paivat": ["2026-12-07", "..."], "max": [3.9, "..."], "min": [-0.5, "..."] }
+    },
+    { "nimi": "Oulu", "virheviesti": "Palvelin palautti virheen: 400" }
+  ]
+}
+```
+
+Epäonnistunut haku tallentuu kenttänä `virheviesti` säätietojen sijaan.
 
 Esimerkkituloste:
 
@@ -38,6 +58,7 @@ Kolmen päivän ennuste:
   27.11.2026: -4.1 ... -1.2 °C
 ================================
 ...
+Säätiedot tallennettu tiedostoon data/weather.json
 ```
 
 ## Eteneminen
@@ -45,7 +66,7 @@ Kolmen päivän ennuste:
 - [x] `src/fetchWeather.js`: Helsingin nykyinen lämpötila
 - [x] Useampi kaupunki (haku samanaikaisesti `Promise.all`illa)
 - [x] Sääennuste (päivän alin ja ylin lämpötila kolmelle päivälle)
-- [ ] Tallennus JSON-tiedostoon
+- [x] Tallennus JSON-tiedostoon (`data/weather.json`)
 - [ ] Express-rajapinta
 - [ ] Käyttöliittymä
 - [ ] Supertest- ja Playwright-testit

@@ -22,3 +22,6 @@ Thumbs.db
 
 # Claude Coden paikalliset asetukset
 .claude/settings.local.json
+
+# Haettu säädata (luodaan uudelleen joka ajolla)
+data/weather.json

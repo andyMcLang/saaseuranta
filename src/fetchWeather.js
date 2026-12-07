@@ -1,6 +1,6 @@
 // fetchWeather.js
 // Hakee usean kaupungin nykyisen lämpötilan ja kolmen päivän ennusteen
-// Open-Meteo-rajapinnasta ja tulostaa ne.
+// Open-Meteo-rajapinnasta, tulostaa ne ja tallentaa ne tiedostoon data/weather.json.
 // Aja projektin juuressa: npm run fetch
 //
 // Open-Meteo on ilmainen eikä vaadi API-avainta.
@@ -11,6 +11,14 @@
 //   2. haeSaa(kaupunki) hakee yhden kaupungin sään
 //   3. Promise.all ajaa kaikki haut samanaikaisesti ja odottaa, että ne ovat valmiita
 //   4. tulokset tulostetaan listan järjestyksessä
+//   5. tulokset tallennetaan JSON-tiedostoon
+
+// import tuo käyttöön toimintoja, jotka eivät ole aina valmiina (toisin kuin
+// console.log, fetch ja JSON). import-rivit kirjoitetaan aina tiedoston alkuun.
+//   node:fs/promises = Noden oma tiedostomoduuli (fs = file system). Tulee Noden
+//                      mukana, ei vaadi asennusta. /promises = await-yhteensopiva versio.
+//   writeFile = kirjoittaa tekstin tiedostoon, mkdir = luo kansion (make directory)
+import { writeFile, mkdir } from "node:fs/promises";
 
 // --- 1. Kaupunkien tiedot ---
 // Taulukko (array, [ ]) olioita ({ }): jokainen olio on yksi kaupunki.
@@ -36,9 +44,10 @@ async function haeSaa(kaupunki) {
   // Osoitteen parametrit (? aloittaa, & erottaa):
   //   latitude / longitude   = leveys- ja pituusaste
   //   current=temperature_2m = nykyinen lämpötila 2 metrin korkeudelta
+  //                            (2m = mittauskorkeus, ei päivien määrä!)
   //   daily=temperature_2m_max,temperature_2m_min = päivän ylin ja alin lämpötila
   //                            (useampi arvo samaan parametriin pilkuilla, ei välilyöntejä)
-  //   forecast_days=3          = ennuste kolmelle päivälle (tämä päivä mukaan lukien, oletus 7)
+  //   forecast_days=3          = ennusteen päivien määrä (tämä päivä mukaan lukien, oletus 7)
   //   timezone=Europe/Helsinki = ajat Suomen aikana. Ilman tätä ajat tulisivat GMT-aikana.
   // Parametrien järjestyksellä ei ole väliä.
   // Vinkki: kopioi osoite selaimeen, niin näet vastauksen JSON-rakenteen.
@@ -120,6 +129,9 @@ async function haeSaa(kaupunki) {
 // Siksi haeSaa ottaa virheensä itse kiinni ja palauttaa { nimi, virheviesti }.
 // Vaihtoehto: Promise.allSettled ei koskaan hylkää, vaan kertoo jokaisesta
 // lupauksesta erikseen, onnistuiko se ("fulfilled") vai epäonnistuiko ("rejected").
+//
+// .map() tekee taulukosta uuden taulukon (tässä: jokaisesta kaupungista k otetaan nimi),
+// ja .join(", ") yhdistää nimet yhdeksi tekstiksi pilkuilla erotettuna.
 console.log(`Haetaan säätietoja: ${kaupungit.map((k) => k.nimi).join(", ")}\n`);
 
 const tulokset = await Promise.all(kaupungit.map(haeSaa));
@@ -140,6 +152,7 @@ for (const tulos of tulokset) {
   // Aika tulee ISO 8601 -muodossa ("2026-11-16T21:00", T erottaa päivän ja kellonajan).
   // new Date() muuttaa sen päivämääräolioksi, ja toLocaleString muotoilee sen
   // suomalaisittain, esim. "16.11.2026 klo 21.00".
+  // Muotoiltu aika menee omaan muuttujaansa, joten olioon jää raakadata (ks. kohta 5).
   const paivitettyMuotoiltu = new Date(tulos.paivitetty).toLocaleString(
     "fi-FI",
     {
@@ -176,4 +189,50 @@ for (const tulos of tulokset) {
   }
 
   console.log("================================");
+}
+
+// --- 5. Tallennus tiedostoon data/weather.json ---
+// Ohjelman muuttujat katoavat, kun ohjelma loppuu. Tiedostoon tallennettu data säilyy,
+// ja vaiheen 4 Express-palvelin lukee sen myöhemmin sieltä.
+//
+// Tiedoston rakenne:
+// {
+//   "haettu": "2026-12-07T18:55:19.420Z",   ← milloin TÄMÄ ohjelma haki tiedot
+//   "kaupungit": [ ...tulokset... ]          ← myös epäonnistuneet { nimi, virheviesti }
+// }
+// Periaate: tallenna RAAKADATA (ISO-ajat, tarkat virheviestit) ja muotoile vasta
+// näytettäessä. ISO-muodon ymmärtävät kaikki ohjelmat, "7.12.2026 klo 20.30" vain ihmiset.
+// Epäonnistuneet kaupungit tallennetaan, jotta käyttöliittymä tietää niitä yritetyn.
+//
+// new Date() ILMAN argumenttia = juuri nyt. .toISOString() muuttaa sen ISO-tekstiksi.
+// Lopun Z tarkoittaa UTC-aikaa (Suomessa talvella 2 h vähemmän): yksiselitteinen
+// kaikkialla, ja se muunnetaan Suomen ajaksi vasta näytettäessä.
+const tallennettava = {
+  haettu: new Date().toISOString(),
+  kaupungit: tulokset, // koko taulukko kentän arvoksi
+};
+
+// Tiedostoon voi kirjoittaa vain tekstiä, joten olio muutetaan ensin JSON-tekstiksi.
+//   null = toista argumenttia ei tarvita (kirjoita siihen aina null)
+//   2    = sisennys kahdella välilyönnillä, jotta tiedostoa on helppo lukea
+const jsonTeksti = JSON.stringify(tallennettava, null, 2);
+
+// Myös tallennus voi epäonnistua, joten se on omassa try/catch-lohkossaan.
+try {
+  // writeFile ei luo puuttuvaa kansiota, vaan heittää virheen ENOENT
+  // ("no such file or directory"). Siksi kansio luodaan ensin.
+  // recursive: true = jos kansio on jo olemassa, mitään ei tapahdu eikä tule virhettä
+  // (ilman sitä tulisi virhe EEXIST). Luo tarvittaessa myös välikansiot.
+  await mkdir("data", { recursive: true });
+
+  // writeFile(polku, teksti, merkistö):
+  //   - polku lasketaan siitä kansiosta, josta ohjelma ajetaan. npm run fetch ajaa
+  //     aina projektin juuresta, joten "data/weather.json" osuu oikeaan paikkaan.
+  //   - "utf8" = merkistö, jotta ääkköset ja °-merkki tallentuvat oikein.
+  //   - Jos tiedosto on jo olemassa, sen sisältö KORVATAAN kokonaan (aina tuoreimmat tiedot).
+  // weather.json on .gitignoressa, koska se luodaan uudelleen joka ajolla.
+  await writeFile("data/weather.json", jsonTeksti, "utf8");
+  console.log("Säätiedot tallennettu tiedostoon data/weather.json");
+} catch (virhe) {
+  console.error("Virhe tallennettaessa säätietoja tiedostoon:", virhe.message);
 }
