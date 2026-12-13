@@ -61,13 +61,36 @@ Kolmen päivän ennuste:
 Säätiedot tallennettu tiedostoon data/weather.json
 ```
 
+### Rajapinta
+
+```bash
+npm install     # asentaa riippuvuudet (Express), tarvitaan kerran
+npm run fetch   # hakee säätiedot tiedostoon data/weather.json
+npm start       # käynnistää palvelimen osoitteeseen http://localhost:3000 (pysäytys: Ctrl+C)
+```
+
+Palvelin lukee tiedot tiedostosta `data/weather.json` eikä kysy Open-Meteolta itse. Aja siksi `npm run fetch` ennen ensimmäistä käynnistystä.
+
+| Reitti | Vastaus |
+| --- | --- |
+| `GET /api/weather` | kaikki säätiedot (`{ haettu, kaupungit }`) |
+| `GET /api/weather/:nimi` | yhden kaupungin säätiedot, esim. `/api/weather/Oulu`. Kirjainkoolla ei ole väliä. |
+
+Virhetilanteissa vastaus on muotoa `{ "virhe": "..." }`:
+
+| Tilakoodi | Milloin |
+| --- | --- |
+| 404 | kaupunkia ei löydy säätiedoista |
+| 503 | säätietoja ei ole vielä haettu (`npm run fetch` ajamatta) |
+| 500 | säätietojen luku epäonnistui (esim. rikkinäinen tiedosto) |
+
 ## Eteneminen
 
 - [x] `src/fetchWeather.js`: Helsingin nykyinen lämpötila
 - [x] Useampi kaupunki (haku samanaikaisesti `Promise.all`illa)
 - [x] Sääennuste (päivän alin ja ylin lämpötila kolmelle päivälle)
 - [x] Tallennus JSON-tiedostoon (`data/weather.json`)
-- [ ] Express-rajapinta
+- [x] Express-rajapinta (`/api/weather` ja `/api/weather/:nimi`)
 - [ ] Käyttöliittymä
 - [ ] Supertest- ja Playwright-testit
 - [ ] GitHub Actions -CI
