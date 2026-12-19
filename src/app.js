@@ -9,10 +9,10 @@
 // testi käynnistäisi oikean palvelimen, joka jäisi pyörimään ja varaisi portin 3000.
 //
 // Reitit:
-//   GET /                    → tekstiviesti, että palvelin toimii
+//   GET /                    → käyttöliittymä public/index.html (express.static hoitaa)
 //   GET /api/weather         → kaikki säätiedot (koko data/weather.json)
 //   GET /api/weather/:nimi   → yhden kaupungin säätiedot, tuntematon kaupunki → 404
-// /api/-alkuiset polut palauttavat JSON-dataa ohjelmille (esim. vaiheen 5 käyttöliittymä).
+// /api/-alkuiset polut palauttavat JSON-dataa ohjelmille (esim. public/sovellus.js).
 //
 // Data luetaan tiedostosta data/weather.json, jonka npm run fetch luo.
 // Palvelin EI kysy Open-Meteolta itse.
@@ -27,17 +27,24 @@ import { readFile } from "node:fs/promises";
 // valmiiksi myös metodit get ja listen.
 const app = express();
 
+// --- Käyttöliittymän tiedostot ---
+// express.static palvelee public-kansion tiedostot sellaisinaan, ilman omia reittejä:
+//   /             → public/index.html (index.html on etusivun oletusnimi)
+//   /sovellus.js  → public/sovellus.js
+// app.use = "käytä tätä jokaiselle pyynnölle". Express käy tiedoston läpi ylhäältä alas, ja
+// ensimmäinen vastaaja hoitaa pyynnön. Jos public-kansiossa ei ole pyydettyä tiedostoa
+// (esim. /api/weather), pyyntö jatkaa alla oleviin reitteihin.
+// Tiedostot luetaan levyltä joka pyynnöllä: kun muutat public-kansiota, pelkkä F5 riittää.
+// Kun muutat tätä tiedostoa, palvelin pitää käynnistää uudelleen.
+app.use(express.static("public"));
+
 // Reitin rakenne: app.get(polku, (req, res) => { ... })
 //   get  = vastaa GET-pyyntöön (selain tekee GET-pyynnön, kun osoite kirjoitetaan osoiteriville)
-//   "/"  = polku, eli osoitteen loppuosa. Pelkkä / on etusivu: http://localhost:3000/
+//   polku = osoitteen loppuosa, esim. "/api/weather" → http://localhost:3000/api/weather
 //   req  = request eli PYYNTÖ: kaikki tieto siitä, mitä selain kysyi (esim. req.params)
 //   res  = response eli VASTAUS: olio, jolla vastaus lähetetään takaisin
 // Funktio ajetaan JOKA KERTA, kun joku pyytää tätä polkua.
-// Jos pyyntö ei osu mihinkään reittiin, Express vastaa itse: 404 "Cannot GET /polku".
-app.get("/", (req, res) => {
-  // res.send lähettää tekstiä. Tilakoodi on automaattisesti 200 (OK).
-  res.send("Säähavainnot-palvelin toimii!");
-});
+// Jos pyyntö ei osu public-kansion tiedostoon eikä mihinkään reittiin, Express vastaa itse: 404 "Cannot GET /polku".
 
 // --- Kaikki säätiedot ---
 // async, koska readFile on hidas (levyltä luku) ja vaatii awaitin.

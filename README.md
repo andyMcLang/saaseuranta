@@ -91,7 +91,7 @@ Virhetilanteissa vastaus on muotoa `{ "virhe": "..." }`:
 - [x] Sääennuste (päivän alin ja ylin lämpötila kolmelle päivälle)
 - [x] Tallennus JSON-tiedostoon (`data/weather.json`)
 - [x] Express-rajapinta (`/api/weather` ja `/api/weather/:nimi`)
-- [ ] Käyttöliittymä
+- [x] Käyttöliittymä
 - [ ] Supertest- ja Playwright-testit
 - [ ] GitHub Actions -CI
 

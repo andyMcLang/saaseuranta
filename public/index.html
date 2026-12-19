@@ -1,0 +1,22 @@
+<!doctype html>
+<!--
+  Sivun RUNKO. Säätiedot eivät ole tässä tiedostossa, vaan sovellus.js hakee ne
+  ja lisää ne sivulle. Huom: HTML-kommentit näkyvät kaikille sivun lähdekoodissa.
+-->
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Säähavainnot</title>
+  </head>
+  <body>
+    <h1>Säähavainnot</h1>
+    <!-- id on elementin yksilöllinen nimi: sovellus.js löytää elementin sen avulla. -->
+    <!-- tila: latausteksti näkyy heti. sovellus.js tyhjentää sen tai vaihtaa virheviestiin. -->
+    <p id="tila">Ladataan säätietoja...</p>
+    <!-- kaupungit: tyhjä lista, johon sovellus.js lisää yhden li-rivin kaupunkia kohti. -->
+    <ul id="kaupungit"></ul>
+    <!-- type="module": koodi ajetaan vasta, kun koko sivu on luettu. -->
+    <script type="module" src="sovellus.js"></script>
+  </body>
+</html>
