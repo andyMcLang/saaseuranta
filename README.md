@@ -120,8 +120,8 @@ Testiautomaatio toteutetaan CI/CD-putkeen (GitHub Actions) seuraavasti:
 - Suoritetaan visuaalinen ja toiminnallinen feature-testaus selaimessa.
 
 **Robot Framework (Browser library ja RequestsLibrary):**
-- [ ] Etusivu aukeaa: sivun nimi ja otsikko ovat oikein.
-- [ ] Viisi kaupunkia näkyy listassa.
+- [x] Etusivu aukeaa: sivun nimi ja otsikko ovat oikein.
+- [x] Viisi kaupunkia näkyy listassa.
 - [ ] Kaupunkirivin muoto on `nimi: lämpötila °C`.
 - [ ] Latausteksti katoaa, kun lista on valmis.
 - [ ] Virheviesti näkyy, kun säätietoja ei ole haettu.
