@@ -11,6 +11,7 @@ Node.js-harjoitusprojekti: hakee usean kaupungin sääennusteen [Open-Meteo](htt
 | `public/` | Käyttöliittymän staattiset tiedostot |
 | `tests/api/` | Supertest-rajapintatestit |
 | `tests/e2e/` | Playwright-käyttöliittymätestit |
+| `tests/robot/` | Robot Framework -testit (suunnitteilla) |
 | `.github/workflows/` | GitHub Actions -CI |
 
 ## Vaatimukset
@@ -92,7 +93,9 @@ Virhetilanteissa vastaus on muotoa `{ "virhe": "..." }`:
 - [x] Tallennus JSON-tiedostoon (`data/weather.json`)
 - [x] Express-rajapinta (`/api/weather` ja `/api/weather/:nimi`)
 - [x] Käyttöliittymä
-- [ ] Supertest- ja Playwright-testit
+- [ ] Playwright-testit (käyttöliittymä)
+- [ ] Supertest-testit (rajapinta)
+- [ ] Robot Framework -testit (käyttöliittymä ja rajapinta)
 - [ ] GitHub Actions -CI
 
 ## Testaussuunnitelma ja Laadunvarmistus (QA)
@@ -115,6 +118,14 @@ Testiautomaatio toteutetaan CI/CD-putkeen (GitHub Actions) seuraavasti:
 **Käyttöliittymätestaus / E2E (Playwright):**
 - Verifioidaan DOM:sta, että haetut kaupungit ja lämpötilat renderöityvät käyttäjälle oikein.
 - Suoritetaan visuaalinen ja toiminnallinen feature-testaus selaimessa.
+
+**Robot Framework (Browser library ja RequestsLibrary):**
+- [ ] Etusivu aukeaa: sivun nimi ja otsikko ovat oikein.
+- [ ] Viisi kaupunkia näkyy listassa.
+- [ ] Kaupunkirivin muoto on `nimi: lämpötila °C`.
+- [ ] Latausteksti katoaa, kun lista on valmis.
+- [ ] Virheviesti näkyy, kun säätietoja ei ole haettu.
+- [ ] Rajapinta: `/api/weather` palauttaa `200` ja tuntematon kaupunki `404`.
 
 **Tutkiva testaus (Exploratory Testing):**
 - Ennen automaation kirjoittamista suoritan sovellukselle aikarajatun tutkivan testauksen (esim. poikkeuksellisten syötteiden tai hitaan verkkoyhteyden simulointi selaintyökaluilla).

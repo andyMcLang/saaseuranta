@@ -25,3 +25,6 @@ Thumbs.db
 
 # Haettu säädata (luodaan uudelleen joka ajolla)
 data/weather.json
+
+# Pythonin virtuaaliympäristö
+.venv/
