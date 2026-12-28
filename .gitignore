@@ -28,3 +28,7 @@ data/weather.json
 
 # Pythonin virtuaaliympäristö
 .venv/
+
+# Robot Frameworkin raportit
+results/
+playwright-log.txt
